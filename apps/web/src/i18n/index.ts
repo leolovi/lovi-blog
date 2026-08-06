@@ -5,7 +5,7 @@
  */
 export type Locale = 'zh' | 'en'
 
-export const localeOf = (): Locale => 'zh'
+export const localeOf = (_locale?: unknown): Locale => 'zh'
 
 export function basePath(pathname: string): string {
   const clean = pathname.replace(/^\/en(?=\/|$)/, '') || '/'

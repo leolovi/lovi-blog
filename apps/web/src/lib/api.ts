@@ -1,4 +1,5 @@
 /** 仅在 Astro SSR 端调用；内网地址不进入浏览器 bundle。 */
+declare const process: { env: { API_INTERNAL_URL?: string } }
 const API_BASE = process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:8000'
 
 export interface PageOut<T> { items: T[]; total: number; page: number; size: number }
