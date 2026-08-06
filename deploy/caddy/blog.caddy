@@ -1,0 +1,32 @@
+# Merge this site block into the server-level Caddyfile.
+# Caddy must join the same external Docker network named by GATEWAY_NETWORK.
+blog.leolovi.cn {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    handle /api/* {
+        request_body {
+            max_size 50MB
+        }
+        reverse_proxy blogv2-api:8000
+    }
+
+    handle /admin* {
+        reverse_proxy blogv2-static:8080
+    }
+
+    handle /media/* {
+        reverse_proxy blogv2-static:8080
+    }
+
+    handle {
+        reverse_proxy blogv2-web:4321
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "lovi-blog-v2-web",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@astrojs/check": "latest",
+    "@astrojs/node": "latest",
+    "@astrojs/rss": "latest",
+    "@fontsource-variable/manrope": "latest",
+    "@fontsource/noto-sans-sc": "latest",
+    "@shikijs/rehype": "latest",
+    "astro": "latest",
+    "echarts": "latest",
+    "katex": "latest",
+    "photoswipe": "latest",
+    "rehype-katex": "latest",
+    "rehype-raw": "latest",
+    "rehype-slug": "latest",
+    "rehype-stringify": "latest",
+    "remark-gfm": "latest",
+    "remark-math": "latest",
+    "remark-parse": "latest",
+    "remark-rehype": "latest",
+    "unified": "latest"
+  },
+  "devDependencies": {
+    "prettier": "latest",
+    "prettier-plugin-astro": "latest",
+    "typescript": "^6.0.3"
+  }
+}

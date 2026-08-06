@@ -1,0 +1,6 @@
+/** apps/web/src/pages/sitemap.xml.ts · v4.1.0 · Chinese canonical sitemap. */
+import type { APIRoute } from 'astro'
+import { fetchAlbums,fetchNotes,fetchPosts } from '../lib/api'
+const staticRoutes=['/','/blog/','/garden/','/projects/','/travel/','/photos/','/growth/','/about/','/changelog/','/year/2026/']
+const escapeXml=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;')
+export const GET:APIRoute=async({site})=>{let routes=[...staticRoutes];try{const[posts,notes,albums]=await Promise.all([fetchPosts({size:50}),fetchNotes({size:50}),fetchAlbums()]);routes.push(...posts.items.map(item=>`/blog/${item.slug}/`),...notes.items.map(item=>`/garden/${item.slug}/`),...albums.map(item=>`/photos/${item.slug}/`))}catch{}const origin=site??new URL('https://blog.leolovi.cn'),urls=[...new Set(routes.map(route=>new URL(route,origin).href))],body=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url=>`  <url><loc>${escapeXml(url)}</loc></url>`).join('\n')}\n</urlset>`;return new Response(body,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}})}

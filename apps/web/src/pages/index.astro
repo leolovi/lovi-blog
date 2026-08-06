@@ -1,0 +1,39 @@
+---
+/**
+ * apps/web/src/pages/index.astro
+ * v4.0.0 · 2026-08-05
+ * Contract: locale-aware home; SSR data fallback; lightweight hero animation.
+ * Locked APIs: GET /api/posts, GET /api/projects.
+ * Dependencies: BaseLayout, HeroVisual, lib/api, i18n.
+ */
+export const prerender = false
+import BaseLayout from '../layouts/BaseLayout.astro'
+import HeroVisual from '../components/astro/HeroVisual.astro'
+import { fetchPosts, fetchProjects, fetchProfile } from '../lib/api'
+import type { PostListItem, ProjectOut } from '../lib/api'
+import { localeOf, localePath } from '../i18n'
+
+const locale = localeOf(Astro.locals.locale)
+let recent: PostListItem[] = [], projects: ProjectOut[] = [], profile: Record<string, unknown> = {}
+try { [recent, projects, profile] = await Promise.all([fetchPosts({ size: 3 }).then((page) => page.items), fetchProjects(), fetchProfile().then((value) => value.data)]) } catch {}
+const now = String(profile.now ?? '').trim()
+const nowUpdated = String(profile.now_updated ?? '').trim()
+const highlights = projects.slice(0, 2).map((project) => ({ title: project.title, type: (project.period ?? 'PROJECT').toUpperCase(), body: project.summary ?? '', tags: project.tech, href: project.demo_url ?? project.repo_url ?? localePath('/projects/', locale) }))
+const dateOf = (value: string | null) => value ? new Date(value).toLocaleDateString('zh-CN') : ''
+const c = {
+  title:'Leo Lovi · 技术博客与数字花园', hero:'这里存放代码、远方与片刻所想', intro:'写技术，也写途中所见', read:'开始阅读', about:'了解我', directions:'代码与工程', growing:'项目与复盘', Chinese:'随手记', visual:'', work:'最近在做', workTitle:'项目', allProjects:'全部项目', emptyProjects:'暂无项目。', recent:'最近写的', recentTitle:'文章', browse:'浏览文章', readOne:'阅读', emptyPosts:'暂无文章。', now:'此刻', growth:'看看来路'
+}
+---
+<BaseLayout title={c.title} {locale}>
+  <section class="hero"><div class="container hero-grid">
+    <div class="hero-copy"><p class="kicker">LEO LOVI / 个人站</p><h1>{c.hero}</h1><p class="intro">{c.intro}</p><div class="hero-actions"><a class="button" href={localePath('/blog/',locale)}>{c.read} <span>→</span></a><a class="text-action" href={localePath('/about/',locale)}>{c.about} ↗</a></div><div class="stat-row"><div><b>04</b><span>{c.directions}</span></div><div><b>∞</b><span>{c.growing}</span></div><div><b>2026</b><span>{c.Chinese}</span></div></div></div>
+    <HeroVisual label="互动星图" caption={c.visual} />
+  </div></section>
+  <section class="container"><div class="section-head"><div><p class="kicker">{c.work}</p><h2>{c.workTitle}</h2></div><a class="muted arrow-link" href={localePath('/projects/',locale)}>{c.allProjects} →</a></div><div class="grid grid-2">{highlights.map((item,index)=><a class:list={['project-card','card','card-link',index===1&&'warm']} href={item.href} target={item.href.startsWith('http')?'_blank':undefined} rel={item.href.startsWith('http')?'noreferrer':undefined}><p class="pill">{item.type}</p><h3>{item.title}</h3><p>{item.body}</p><div>{item.tags.map(tag=><span>{tag}</span>)}</div></a>)}{!highlights.length&&<p class="muted">{c.emptyProjects}</p>}</div></section>
+  <section class="container"><div class="section-head"><div><p class="kicker">{c.recent}</p><h2>{c.recentTitle}</h2></div><a class="muted arrow-link" href={localePath('/blog/',locale)}>{c.browse} →</a></div><div class="post-list">{recent.map((post,i)=><a class="post-row" href={localePath(`/blog/${post.slug}/`,locale)}><span class="number">0{i+1}</span><div><h3>{post.title}</h3><p>{(post.tags[0]??'Blog')+' · '+dateOf(post.published_at)}</p></div><span class="read">{c.readOne} ↗</span></a>)}{!recent.length&&<p class="muted">{c.emptyPosts}</p>}</div></section>
+  {now&&<section class="container now-card card"><div><p class="kicker">{c.now}</p><h2>{now}</h2>{nowUpdated&&<p class="muted">{nowUpdated}</p>}</div><a class="button" href={localePath('/growth/',locale)}>{c.growth}</a></section>}
+</BaseLayout>
+<style>
+.hero{padding:5.6rem 0 2rem}.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:clamp(2rem,5vw,4.5rem)}h1{max-width:10ch;margin:.8rem 0 1.3rem;font-size:clamp(3rem,6vw,5.8rem);line-height:1.02;letter-spacing:-.068em;text-wrap:balance}.intro{max-width:36rem;color:var(--muted);font-size:1.04rem;line-height:1.8}.hero-actions{display:flex;align-items:center;gap:1.1rem;margin-top:1.8rem}.text-action,.arrow-link{font-weight:800}.text-action:hover,.arrow-link:hover{color:var(--primary)}.stat-row{display:flex;gap:2.4rem;margin-top:3.2rem}.stat-row div{display:grid;gap:.18rem}.stat-row b{font-size:1.08rem}.stat-row span{color:var(--muted);font-size:.73rem}.grid-2{grid-template-columns:repeat(2,1fr)}.project-card{min-height:220px;padding:1.55rem;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 7%,var(--surface)),var(--surface))}.project-card.warm{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface))}.project-card h3{margin:1.1rem 0 .65rem;font-size:1.35rem;letter-spacing:-.03em}.project-card>p:not(.pill){color:var(--muted);line-height:1.7}.project-card span{margin-right:.65rem;color:var(--muted);font-size:.72rem;font-weight:800}.post-list{border-top:1px solid var(--line)}.post-row{display:grid;grid-template-columns:3.4rem 1fr auto;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding:1.25rem .35rem;transition:padding .2s var(--ease),color .2s var(--ease)}.post-row:hover{padding-left:.8rem;color:var(--primary)}.number,.read{color:var(--muted);font-size:.78rem;font-weight:800}.post-row h3{margin:0;font-size:1.03rem}.post-row p{margin:.28rem 0 0;color:var(--muted);font-size:.77rem}.now-card{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:4.5rem;margin-bottom:1rem;padding:1.6rem}.now-card h2{max-width:46rem;margin:.45rem 0;font-size:1.35rem;line-height:1.45}
+@media(max-width:780px){.hero{padding-top:3rem}.hero-grid,.grid-2{grid-template-columns:1fr}.stat-row{margin-top:2rem;gap:1.5rem}.now-card{display:block}.now-card .button{margin-top:1rem}.post-row{grid-template-columns:2.2rem 1fr}.read{display:none}}
+</style>

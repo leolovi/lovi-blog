@@ -1,0 +1,20 @@
+---
+/**
+ * apps/web/src/pages/photos/[slug].astro
+ * v3.0.0 · 2026-08-05
+ * Contract: Chinese PhotoSwipe gallery with responsive thumbnails.
+ * Locked API: GET /api/albums/{slug}.
+ * Dependencies: PhotoSwipe, BaseLayout, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { fetchAlbum } from '../../lib/api'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+const album=await fetchAlbum(Astro.params.slug??'')
+if(!album)return Astro.rewrite(localePath('/404/',locale))
+const c={all:'全部相册',empty:'这本相册还没有照片。',photo:'照片'}
+---
+<BaseLayout title={`${album.title} · ${'摄影相册'}`} {locale}><section class="container page"><a class="back" href={localePath('/photos/',locale)}>← {c.all}</a><p class="kicker">PHOTO ESSAY</p><h1>{album.title}</h1><p class="intro">{album.description}</p><div class="gallery" id="gallery">{album.photos.map((photo,index)=><a href={photo.file_1200} data-pswp-width={photo.width??1600} data-pswp-height={photo.height??1067} target="_blank"><img src={photo.file_400} alt={`${album.title} · ${c.photo} ${index+1}`} loading="lazy"/><span>{photo.exif?.Model??''}</span></a>)}</div>{!album.photos.length&&<p class="muted">{c.empty}</p>}</section></BaseLayout>
+<script>import PhotoSwipeLightbox from'photoswipe/lightbox';import'photoswipe/style.css';const lightbox=new PhotoSwipeLightbox({gallery:'#gallery',children:'a',pswpModule:()=>import('photoswipe')});lightbox.init();addEventListener('pagehide',()=>lightbox.destroy(),{once:true})</script>
+<style>.back{display:inline-flex;min-height:44px;align-items:center;color:var(--primary);font-weight:800}.kicker{margin-top:1rem}h1{margin:.6rem 0;font-size:clamp(2.5rem,5vw,4.7rem);letter-spacing:-.065em}.intro{max-width:42rem;color:var(--muted);line-height:1.8}.gallery{margin-top:2rem;columns:3 260px;column-gap:1rem}.gallery a{position:relative;display:block;break-inside:avoid;margin:0 0 1rem;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}.gallery img{width:100%;display:block;transition:transform .35s var(--ease)}.gallery a:hover img{transform:scale(1.02)}.gallery span{position:absolute;left:.65rem;bottom:.6rem;padding:.25rem .4rem;border-radius:.35rem;background:rgba(0,0,0,.38);color:#fff;font-size:.68rem;opacity:0;transition:opacity .2s}.gallery a:hover span,.gallery a:focus-visible span{opacity:1}</style>

@@ -1,0 +1,7 @@
+@media print {
+  .header, footer, #command-palette, .article-foot, .actions { display: none !important; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .article { max-width: none !important; padding: 0 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  pre, blockquote { break-inside: avoid; }
+}

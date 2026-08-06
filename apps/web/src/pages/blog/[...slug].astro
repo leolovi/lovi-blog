@@ -1,0 +1,31 @@
+---
+/**
+ * apps/web/src/pages/blog/[...slug].astro
+ * v4.0.0 · 2026-08-05
+ * Contract: locale-aware article routes and related links; source content fallback.
+ * Locked APIs: GET /api/posts/{slug}, GET /api/posts.
+ * Dependencies: ArticleLayout, markdown, i18n.
+ */
+export const prerender=false
+import ArticleLayout from '../../layouts/ArticleLayout.astro'
+import { fetchPost,fetchPosts } from '../../lib/api'
+import { renderMarkdown,readingMinutesOf } from '../../lib/markdown'
+import { rankRelated } from '../../lib/related'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+const slug=Astro.params.slug??'',post=await fetchPost(slug)
+if(!post)return Astro.rewrite(localePath('/404/',locale))
+const category=post.tags.find(tag=>['Java 后端','算法','前端工程'].includes(tag))??'技术'
+const html=await renderMarkdown(post.md_content),minutes=readingMinutesOf(post.md_content)
+let related: Array<{title:string;description:string;href:string;reason:string}> = []
+try {
+  const { items } = await fetchPosts({ size: 50 })
+  related = rankRelated(post, items).map(({ item, reason }) => ({
+    title: item.title,
+    description: item.summary ?? '',
+    href: localePath(`/blog/${item.slug}/`, locale),
+    reason,
+  }))
+} catch {}
+---
+<ArticleLayout title={post.title} description={post.summary??''} publishedAt={post.published_at?new Date(post.published_at):new Date()} tags={post.tags} {category} readingMinutes={minutes} {related} {locale}><Fragment set:html={html}/></ArticleLayout>

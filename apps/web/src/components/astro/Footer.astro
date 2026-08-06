@@ -1,0 +1,17 @@
+---
+import { common, localePath } from '../../i18n'
+interface Props { locale: 'zh' | 'en' }
+const { locale } = Astro.props
+const copy = common[locale]
+---
+<footer>
+  <div class="container foot">
+    <div class="identity"><strong><span>~/</span> Leo Lovi</strong><p>{copy.footer}</p></div>
+    <nav class="links" aria-label="页脚导航"><a href="/rss.xml">RSS</a><a href={localePath('/changelog/', locale)}>{copy.changelog}</a><a href={localePath('/year/2026/', locale)}>{copy.annual}</a></nav>
+  </div>
+  <div class="container legal"><span>© 2026 Leo Lovi</span><i aria-hidden="true"></i><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2026053988号</a></div>
+</footer>
+<style>
+footer{margin-top:2rem;border-top:1px solid var(--line);padding:2.6rem 0 1.3rem;color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:2rem;font-size:.82rem}.identity strong{color:var(--text);font-family:var(--font-mono);font-size:.9rem}.identity strong span{color:var(--accent)}.identity p{max-width:30rem;margin:.55rem 0 0;line-height:1.65}.links{display:flex;flex-wrap:wrap;align-items:start;gap:.35rem}.links a{border:1px solid transparent;border-radius:var(--radius-sm);padding:.38rem .55rem;font-family:var(--font-mono);font-size:.7rem;font-weight:700}.links a::before{content:'[';color:var(--primary)}.links a::after{content:']';color:var(--primary)}.links a:hover,.legal a:hover{border-color:var(--line);color:var(--primary)}.legal{display:flex;align-items:center;gap:.75rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:.68rem}.legal i{width:3px;height:3px;border-radius:50%;background:var(--primary)}
+@media(max-width:640px){.foot{display:block}.links{margin-top:1.25rem}.legal{flex-wrap:wrap}}
+</style>

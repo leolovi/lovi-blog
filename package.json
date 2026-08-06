@@ -1,0 +1,11 @@
+{
+  "name": "lovi-blog-v2",
+  "private": true,
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev:web": "pnpm --filter lovi-blog-v2-web dev",
+    "build:web": "pnpm --filter lovi-blog-v2-web build",
+    "dev:admin": "pnpm --filter lovi-blog-v2-admin dev",
+    "build:admin": "pnpm --filter lovi-blog-v2-admin build"
+  }
+}

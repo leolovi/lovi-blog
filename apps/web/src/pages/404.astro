@@ -1,0 +1,9 @@
+---
+/** apps/web/src/pages/404.astro · v3.0.0 · Chinese stable 404 · dependency: BaseLayout/i18n */
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { localeOf,localePath } from '../i18n'
+const locale=localeOf(Astro.locals.locale)
+const c={title:'页面未找到 · Leo Lovi',hero:'页面不存在。',text:'链接可能已变更。',back:'返回首页'}
+---
+<BaseLayout title={c.title} {locale} noindex><section class="container page notfound"><p class="kicker">404</p><h1>{c.hero}</h1><p class="muted">{c.text}</p><a class="button" href={localePath('/',locale)}>{c.back}</a></section></BaseLayout>
+<style>.notfound{padding-top:10vh}.notfound h1{max-width:12ch;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:-.065em;line-height:1.08}.notfound .button{margin-top:1.2rem}</style>

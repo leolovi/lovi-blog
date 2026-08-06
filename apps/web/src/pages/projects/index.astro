@@ -1,0 +1,20 @@
+---
+/**
+ * apps/web/src/pages/projects/index.astro
+ * v4.0.0 · 2026-08-05
+ * Contract: Chinese project index; external links are isolated.
+ * Locked API: GET /api/projects.
+ * Dependencies: BaseLayout, lib/api, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { fetchProjects } from '../../lib/api'
+import type { ProjectOut } from '../../lib/api'
+import { localeOf } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+const c={title:'项目 · Leo Lovi',hero:'做过的东西',intro:'有些已经完成，有些还在改。这里留结果，也留当时为什么这么做。',empty:'暂无项目。'}
+let projects:ProjectOut[]=[];try{projects=await fetchProjects()}catch{}
+const linkOf=(project:ProjectOut)=>project.demo_url??project.repo_url
+---
+<BaseLayout title={c.title} {locale}><section class="container page"><p class="kicker">项目</p><h1>{c.hero}</h1><p class="intro">{c.intro}</p><div class="cards">{projects.map(project=>{const href=linkOf(project);const Card=href?'a':'article';return <Card href={href} target={href?'_blank':undefined} rel={href?'noopener noreferrer':undefined} class="card card-link"><p class="pill">{project.period??'PROJECT'}</p><h2>{project.title}</h2><p class="muted">{project.summary}</p><div class="tags">{project.tech.map(tech=><span>{tech}</span>)}</div></Card>})}{!projects.length&&<p class="muted">{c.empty}</p>}</div></section></BaseLayout>
+<style>h1{max-width:17ch;margin:.6rem 0;font-size:clamp(2.5rem,5vw,4.7rem);letter-spacing:-.065em;line-height:1.08}.intro{max-width:42rem;color:var(--muted);line-height:1.8}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:2rem}.cards a,.cards article{padding:1.5rem}.cards h2{margin:.95rem 0 .5rem;font-size:1.25rem}.cards p{line-height:1.7}.tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}.tags span{padding:.25rem .5rem;border-radius:.45rem;background:var(--surface-soft);color:var(--muted);font-size:.72rem;font-weight:800}@media(max-width:700px){.cards{grid-template-columns:1fr}}</style>

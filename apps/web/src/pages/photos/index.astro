@@ -1,0 +1,19 @@
+---
+/**
+ * apps/web/src/pages/photos/index.astro
+ * v3.0.0 · 2026-08-05
+ * Contract: Chinese album grid with stable image aspect ratios.
+ * Locked API: GET /api/albums.
+ * Dependencies: BaseLayout, lib/api, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { fetchAlbums } from '../../lib/api'
+import type { AlbumListItem } from '../../lib/api'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+const c={title:'摄影相册 · Leo Lovi',hero:'光影留存',intro:'一些被快门按下的日常',photos:'张照片',empty:'暂无相册。',alt:'相册封面'}
+let albums:AlbumListItem[]=[];try{albums=await fetchAlbums()}catch{}
+---
+<BaseLayout title={c.title} {locale}><section class="container page"><p class="kicker">照片</p><h1>{c.hero}</h1><p class="intro">{c.intro}</p><div class="albums">{albums.map(album=><a class="album card card-link" href={localePath(`/photos/${album.slug}/`,locale)}><div class="cover">{album.cover?<img src={album.cover} alt={`${album.title} · ${c.alt}`} loading="lazy" width="800" height="600"/>:<span aria-hidden="true">◌</span>}</div><div class="meta"><p class="pill">{album.photo_count} {c.photos}</p><h2>{album.title}</h2><p>{album.description}</p></div></a>)}{!albums.length&&<p class="muted">{c.empty}</p>}</div></section></BaseLayout>
+<style>h1{max-width:17ch;margin:.6rem 0;font-size:clamp(2.5rem,5vw,4.7rem);letter-spacing:-.065em;line-height:1.08}.intro{max-width:40rem;color:var(--muted);line-height:1.8}.albums{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}.album{overflow:hidden}.cover{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:.7rem;font-weight:900;letter-spacing:.1em}.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}.album:hover img{transform:scale(1.035)}.meta{padding:1rem 1.1rem}.meta h2{margin:.65rem 0;font-size:1.16rem}.meta>p:not(.pill){margin:0;color:var(--muted);font-size:.86rem;line-height:1.65}@media(max-width:800px){.albums{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.albums{grid-template-columns:1fr}}</style>

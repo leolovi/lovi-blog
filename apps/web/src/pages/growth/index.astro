@@ -1,0 +1,21 @@
+---
+/**
+ * apps/web/src/pages/growth/index.astro
+ * v3.0.0 · 2026-08-05
+ * Contract: accessible Chinese vertical timeline and client-side filtering.
+ * Locked API: GET /api/growth.
+ * Dependencies: BaseLayout, lib/api, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { fetchGrowth } from '../../lib/api'
+import type { GrowthEvent } from '../../lib/api'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+const c={title:'成长足迹 · Leo Lovi',hero:'来路',intro:'时间向前，痕迹留下',all:'全部',empty:'暂无成长记录。',related:'关联文章'}
+const labels={competition:'竞赛',project:'项目',study:'学习',life:'生活'}
+let events:GrowthEvent[]=[];try{events=await fetchGrowth()}catch{}
+---
+<BaseLayout title={c.title} {locale}><section class="container page"><p class="kicker">经历</p><h1>{c.hero}</h1><div class="filters" role="group" aria-label="Filter milestones"><button data-filter="all" class="active">{c.all}</button>{Object.entries(labels).map(([key,label])=><button data-filter={key}>{label}</button>)}</div><div class="timeline">{events.map(item=><article data-type={item.type}><time>{item.event_date}</time><i aria-hidden="true"></i><div class="card"><p class="pill">{labels[item.type]}</p><h2>{item.title}</h2><p>{item.description_md}</p>{item.related_post_id&&<a href={localePath('/blog/',locale)}>{c.related} →</a>}</div></article>)}{!events.length&&<p class="muted">{c.empty}</p>}</div></section></BaseLayout>
+<script>document.querySelectorAll('.filters button').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.filter;document.querySelectorAll('.filters button').forEach(item=>item.classList.toggle('active',item===button));document.querySelectorAll('.timeline article').forEach(node=>{node.hidden=key!=='all'&&node.dataset.type!==key})}))</script>
+<style>h1{max-width:16ch;margin:.6rem 0 1.7rem;font-size:clamp(2.5rem,5vw,4.7rem);letter-spacing:-.065em;line-height:1.08}.filters{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:2rem}.filters button{min-height:42px;border:1px solid var(--line);border-radius:.65rem;padding:.45rem .8rem;background:var(--surface);color:var(--muted);cursor:pointer}.filters .active{border-color:var(--primary);background:var(--primary);color:#fff}.timeline{margin-left:.45rem;border-left:1px solid var(--line)}.timeline article{position:relative;display:grid;grid-template-columns:8.5rem 1rem 1fr;gap:1rem;padding:0 0 2rem 1.4rem}.timeline i{width:.78rem;height:.78rem;margin-top:.4rem;border:2px solid var(--bg);border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 12%,var(--bg))}.timeline time{padding-top:.28rem;color:var(--muted);font-size:.78rem;font-weight:800}.card{padding:1.35rem}.card h2{margin:.65rem 0}.card p:not(.pill){color:var(--muted);line-height:1.75;white-space:pre-wrap}.card a{color:var(--primary);font-size:.83rem;font-weight:800}@media(max-width:620px){.timeline article{grid-template-columns:1rem 1fr;padding-left:1rem}.timeline time{grid-column:2;grid-row:1}.timeline i{grid-column:1;grid-row:1}.timeline .card{grid-column:2}}</style>

@@ -1,0 +1,9 @@
+---
+/** apps/web/src/pages/changelog.astro · v3.0.0 · Chinese release log · dependency: BaseLayout/i18n */
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { localeOf } from '../i18n'
+const locale=localeOf(Astro.locals.locale)
+const c={title:'更新日志 · Leo Lovi',hero:'站点也会持续生长。',v3:'v4.1 · 上线体验优化',d3:'统一中文内容与资料维护流程，优化站内搜索、地图、动效和响应式管理后台。',v1:'v0.1 · 从一个想法到代码骨架',d1:'确定信息架构、视觉方向与 Astro 项目基础。'}
+---
+<BaseLayout title={c.title} {locale}><section class="container page"><p class="kicker">CHANGELOG</p><h1>{c.hero}</h1><div class="entries"><article class="card"><time>2026.08</time><h2>{c.v3}</h2><p>{c.d3}</p></article><article class="card"><time>2026.07</time><h2>{c.v1}</h2><p>{c.d1}</p></article></div></section></BaseLayout>
+<style>h1{font-size:clamp(2.5rem,5vw,4.6rem);letter-spacing:-.065em}.entries{display:grid;gap:1rem;max-width:50rem;margin-top:2rem}.card{padding:1.4rem}.card time{color:var(--primary);font-size:.78rem;font-weight:800}.card h2{margin:.65rem 0}.card p{color:var(--muted);line-height:1.7}</style>

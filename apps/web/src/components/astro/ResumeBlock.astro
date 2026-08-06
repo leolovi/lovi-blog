@@ -1,0 +1,7 @@
+---
+/** apps/web/src/components/astro/ResumeBlock.astro · v1.0.0 · resume section primitive */
+interface Props { title: string }
+const { title } = Astro.props
+---
+<section class="block"><h2>{title}</h2><slot /></section>
+<style>.block{margin-top:2.2rem}.block h2{margin:0 0 1rem;padding-left:.7rem;border-left:3px solid var(--primary);font-size:1rem;letter-spacing:.1em}</style>

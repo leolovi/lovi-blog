@@ -1,0 +1,22 @@
+---
+/**
+ * apps/web/src/pages/year/[year].astro
+ * v4.0.0 · 2026-08-05
+ * Contract: Chinese request-time annual summary; no visitor analytics.
+ * Locked APIs: posts, notes, projects public lists.
+ * Dependencies: BaseLayout, lib/api, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { fetchPosts,fetchNotes,fetchProjects } from '../../lib/api'
+import type { PostListItem,NoteListItem,ProjectOut } from '../../lib/api'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale),year=Astro.params.year??''
+if(!/^\d{4}$/.test(year))return Astro.rewrite(localePath('/404/',locale))
+const c={title:'年度总结',hero:'这一年，把想法慢慢写成了路径。',intro:'年度总结仅根据公开发布数据实时统计，不读取访客数据。',writing:'公开记录',tags:'探索标签',garden:'花园笔记',projects:'项目档案',signals:'年度信号',keywords:'这一年的关键词',window:'写作时间窗',waiting:'暂无记录',coverage:'个内容分类，持续完善学习与工程地图。',trail:'留下的轨迹',trailTitle:'这一年的路径',empty:'暂无年度记录。',tech:'技术'}
+const categoryOf=(tags:string[])=>tags.find(tag=>['Java 后端','算法','前端工程'].includes(tag))??c.tech,inYear=(value:string|null)=>!!value&&String(new Date(value).getFullYear())===year
+let allPosts:PostListItem[]=[],allNotes:NoteListItem[]=[],projects:ProjectOut[]=[];try{[allPosts,allNotes,projects]=await Promise.all([fetchPosts({size:50}).then(x=>x.items),fetchNotes({size:50}).then(x=>x.items),fetchProjects()])}catch{}
+const posts=allPosts.filter(x=>inYear(x.published_at)).sort((a,b)=>new Date(a.published_at??0).valueOf()-new Date(b.published_at??0).valueOf()),notes=allNotes.filter(x=>inYear(x.published_at)),tags=[...new Set(posts.flatMap(x=>x.tags))],categories=[...new Set(posts.map(x=>categoryOf(x.tags)))],first=posts.at(0)?.published_at,last=posts.at(-1)?.published_at,dateOf=(value:string|null|undefined)=>value?new Date(value).toLocaleDateString('zh-CN'):''
+---
+<BaseLayout title={`${year} ${c.title} · Leo Lovi`} {locale}><section class="container page wrapped"><p class="kicker">YEAR IN REVIEW · {year}</p><h1>{c.hero}</h1><p class="intro">{c.intro}</p><div class="stats">{[[posts.length,c.writing],[tags.length,c.tags],[notes.length,c.garden],[projects.length,c.projects]].map(([value,label])=><div class="card"><b>{value}</b><span>{label}</span></div>)}</div><section class="highlights card"><div><p class="kicker">{c.signals}</p><h2>{c.keywords}</h2><div class="tags">{tags.map(tag=><span>#{tag}</span>)}</div></div><div><p class="kicker">{c.window}</p><h2>{first&&last?`${dateOf(first)} — ${dateOf(last)}`:c.waiting}</h2><p class="muted">{categories.length} {c.coverage}</p></div></section><section class="trail"><p class="kicker">{c.trail}</p><h2>{c.trailTitle}</h2>{posts.length?<ol>{posts.map((post,index)=><li><span>{String(index+1).padStart(2,'0')}</span><a href={localePath(`/blog/${post.slug}/`,locale)}>{post.title}<small>{categoryOf(post.tags)} · {dateOf(post.published_at)}</small></a></li>)}</ol>:<p class="muted">{c.empty}</p>}</section></section></BaseLayout>
+<style>.wrapped{padding-top:4.5rem}.wrapped>h1{max-width:12ch;margin:.6rem 0 1rem;font-size:clamp(3rem,6vw,5.8rem);letter-spacing:-.07em;line-height:1.02}.intro{max-width:42rem;color:var(--muted);line-height:1.8}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2.4rem 0}.stats .card{display:grid;gap:.3rem;padding:1.25rem}.stats b{color:var(--primary);font-size:2.3rem;letter-spacing:-.06em}.stats span{color:var(--muted);font-size:.8rem;font-weight:800}.highlights{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;padding:1.6rem}.highlights h2{margin:.35rem 0 .85rem;font-size:1.2rem}.tags{display:flex;flex-wrap:wrap;gap:.45rem}.tags span{padding:.3rem .55rem;border-radius:.45rem;background:color-mix(in srgb,var(--primary) 9%,transparent);color:var(--primary);font-size:.75rem;font-weight:800}.trail{max-width:760px;margin-top:3rem}.trail h2{margin:.35rem 0 1rem;font-size:1.8rem}.trail ol{margin:0;padding:0;border-top:1px solid var(--line);list-style:none}.trail li{display:grid;grid-template-columns:3rem 1fr;gap:.8rem;padding:1rem 0;border-bottom:1px solid var(--line)}.trail li>span{color:var(--muted);font-size:.78rem;font-weight:800}.trail a{font-weight:900}.trail small{display:block;margin-top:.25rem;color:var(--muted);font-size:.73rem;font-weight:600}@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.highlights{grid-template-columns:1fr}}@media(max-width:500px){.stats{grid-template-columns:1fr}.wrapped{padding-top:2.5rem}}</style>

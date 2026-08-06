@@ -1,0 +1,37 @@
+---
+import { basePath, common } from '../../i18n'
+interface Props { locale?: 'zh' | 'en' }
+const copy = common.zh
+const current = basePath(Astro.url.pathname)
+const links = [
+  [copy.blog, '/blog/'], [copy.garden, '/garden/'], [copy.projects, '/projects/'],
+  [copy.travel, '/travel/'], [copy.photos, '/photos/'], [copy.growth, '/growth/'], [copy.about, '/about/']
+]
+---
+<header class="header">
+  <div class="container inner">
+    <a class="brand" href="/" aria-label={copy.home}><span aria-hidden="true">~/</span><b>Leo Lovi</b><i aria-hidden="true"></i></a>
+    <nav aria-label={copy.navigation} id="site-nav">
+      {links.map(([label, href],index) => <a href={href} data-index={String(index+1).padStart(2,'0')} aria-current={current.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="actions">
+      <button class="icon search" type="button" aria-label={copy.search}><span aria-hidden="true">/</span><kbd>⌘K</kbd></button>
+      <button class="icon theme" type="button" aria-label={copy.theme}><span aria-hidden="true">◑</span></button>
+      <button class="icon menu" type="button" aria-label={copy.menu} aria-controls="site-nav" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<script>
+  const root=document.documentElement,theme=document.querySelector<HTMLButtonElement>('.theme'),menu=document.querySelector<HTMLButtonElement>('.menu'),nav=document.querySelector<HTMLElement>('#site-nav')
+  const closeMenu=()=>{menu?.setAttribute('aria-expanded','false');nav?.classList.remove('open');document.body.classList.remove('nav-open')}
+  theme?.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;localStorage.setItem('theme',next)})
+  menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';open?menu.setAttribute('aria-expanded','true'):closeMenu();nav?.classList.toggle('open',open);document.body.classList.toggle('nav-open',open)})
+  nav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu))
+  addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()})
+  addEventListener('resize',()=>{if(innerWidth>940)closeMenu()},{passive:true})
+</script>
+<style>
+.header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);transition:background .18s,border-color .18s}.inner{min-height:4.15rem;display:flex;align-items:center;gap:1.25rem}.brand{display:flex;align-items:center;white-space:nowrap;font-family:var(--font-mono)}.brand>span{margin-right:.3rem;color:var(--accent);font-size:.82rem}.brand b{font-size:.94rem;font-weight:800;letter-spacing:-.035em}.brand i{width:6px;height:6px;margin-left:.5rem;border-radius:50%;background:var(--success);box-shadow:0 0 10px color-mix(in srgb,var(--success) 72%,transparent)}nav{flex:1;display:flex;justify-content:center;gap:.05rem}nav a{position:relative;padding:.55rem .62rem;color:var(--muted);font-size:.78rem;font-weight:700;transition:color .16s,background .16s}nav a::before{content:attr(data-index);margin-right:.28rem;color:color-mix(in srgb,var(--primary) 72%,var(--muted));font-family:var(--font-mono);font-size:.54rem;vertical-align:top}nav a:hover,nav a[aria-current='page']{color:var(--text);background:color-mix(in srgb,var(--primary) 6%,transparent)}nav a[aria-current='page']::after{content:'';position:absolute;left:.62rem;right:.62rem;bottom:-1px;height:1px;background:var(--primary);box-shadow:0 0 10px var(--primary)}.actions{display:flex;align-items:center;gap:.35rem}.icon{min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--font-mono);font-size:.75rem;font-weight:800;transition:border-color .16s,color .16s,background .16s}.icon:hover{border-color:var(--primary);color:var(--primary);background:color-mix(in srgb,var(--primary) 5%,var(--surface))}.search{padding:0 .55rem}.search>span{color:var(--accent);font-size:1rem}.search kbd{border:0;color:var(--muted);font:inherit;font-size:.6rem}.menu{display:none;flex-direction:column;gap:5px}.menu span{width:16px;height:1px;background:currentColor;transition:transform .18s}.menu[aria-expanded='true'] span:first-child{transform:translateY(3px) rotate(45deg)}.menu[aria-expanded='true'] span:last-child{transform:translateY(-3px) rotate(-45deg)}
+@media(max-width:940px){body.nav-open{overflow:hidden}.inner{justify-content:space-between}.brand{margin-right:auto}.menu{display:inline-flex}nav{display:none;position:absolute;left:1rem;right:1rem;top:4.4rem;max-height:calc(100vh - 6rem);overflow:auto;padding:.55rem;border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface-solid);box-shadow:var(--shadow-md)}nav.open{display:grid;grid-template-columns:repeat(2,1fr)}nav a{padding:.85rem}.search kbd{display:none}}
+@media(max-width:520px){.inner{gap:.45rem}.brand b{font-size:.88rem}.actions{gap:.25rem}.icon{min-width:36px;height:36px}.search{display:inline-flex}}
+</style>

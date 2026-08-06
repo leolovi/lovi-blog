@@ -1,0 +1,53 @@
+---
+/**
+ * apps/web/src/components/astro/CommandPalette.astro
+ * v4.0.0 · 2026-08-05
+ * Contract: API-backed search across published posts, notes, and projects.
+ * Locked interaction: Cmd/Ctrl+K, arrows, Enter, Escape, stale-query guard.
+ * Dependencies: GET /api/search, i18n.
+ */
+import { common, localePath } from '../../i18n'
+interface Props { locale?: 'zh' | 'en' }
+const locale = 'zh' as const
+const copy = common.zh
+const commands = [
+  [copy.home, '/', '⌂'], [copy.blog, '/blog/', '✎'], [copy.garden, '/garden/', '◌'],
+  [copy.projects, '/projects/', '◇'], [copy.travel, '/travel/', '⌖'],
+  [copy.photos, '/photos/', '▧'], [copy.growth, '/growth/', '↗'], [copy.about, '/about/', '◎']
+]
+const labels = { hint:'输入关键词，或直接跳转', recent:'页面', empty:'没有结果', error:'搜索暂不可用', types:{post:'文章',note:'随手记',project:'项目'} }
+---
+<dialog id="command-palette" aria-label={copy.search} data-locale={locale} data-labels={JSON.stringify(labels)}>
+  <div class="palette">
+    <header><span class="search-icon">⌕</span><input placeholder={copy.searchPlaceholder} autocomplete="off" aria-label={copy.search}/><kbd>ESC</kbd></header>
+    <p class="hint">{labels.hint}</p>
+    <div class="content">
+      <section class="commands"><small>{labels.recent}</small>{commands.map(([label,href,icon])=><a data-command href={localePath(href,locale)}><i>{icon}</i><strong>{label}</strong><span>↗</span></a>)}</section>
+      <section class="results" hidden aria-live="polite"></section>
+    </div>
+    <footer><span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span></footer>
+  </div>
+</dialog>
+<script>
+  type SearchItem={type:'post'|'note'|'project';slug:string;title:string;summary:string|null;tags:string[];published_at:string|null;score:number}
+  const dialog=document.querySelector<HTMLDialogElement>('#command-palette')
+  const input=dialog?.querySelector<HTMLInputElement>('input')
+  const commands=dialog?.querySelector<HTMLElement>('.commands')
+  const resultsHost=dialog?.querySelector<HTMLElement>('.results')
+  const labels=JSON.parse(dialog?.dataset.labels??'{}')
+  let timer:number|undefined,version=0,active=0
+  const open=()=>{if(dialog&&!dialog.open)dialog.showModal();requestAnimationFrame(()=>input?.focus())}
+  const close=()=>{dialog?.close();if(input)input.value='';resultsHost?.replaceChildren();if(resultsHost)resultsHost.hidden=true;if(commands)commands.hidden=false;active=0}
+  const hrefOf=(item:SearchItem)=>item.type==='post'?`/blog/${item.slug}/`:item.type==='note'?`/garden/${item.slug}/`:'/projects/'
+  const highlight=(host:HTMLElement,value:string,query:string)=>{const index=value.toLowerCase().indexOf(query.toLowerCase());if(index<0){host.textContent=value;return}host.append(document.createTextNode(value.slice(0,index)));const mark=document.createElement('mark');mark.textContent=value.slice(index,index+query.length);host.append(mark,document.createTextNode(value.slice(index+query.length)))}
+  const selectable=()=>[...(dialog?.querySelectorAll<HTMLAnchorElement>('.results a:not([hidden]),.commands a:not([hidden])')??[])]
+  const syncActive=()=>{const items=selectable();if(!items.length)return;active=Math.max(0,Math.min(active,items.length-1));items.forEach((item,index)=>item.classList.toggle('active',index===active));items[active]?.scrollIntoView({block:'nearest'})}
+  const render=(items:SearchItem[],query:string)=>{if(!resultsHost)return;resultsHost.replaceChildren();if(!items.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=labels.empty;resultsHost.append(empty)}items.forEach(item=>{const link=document.createElement('a');link.href=hrefOf(item);const badge=document.createElement('b');badge.textContent=labels.types[item.type];badge.dataset.type=item.type;const body=document.createElement('div');const title=document.createElement('strong');highlight(title,item.title,query);const summary=document.createElement('p');summary.textContent=item.summary||item.tags.slice(0,3).join(' · ');body.append(title,summary);const arrow=document.createElement('span');arrow.textContent='↗';link.append(badge,body,arrow);resultsHost.append(link)});resultsHost.hidden=false;active=0;syncActive()}
+  document.querySelector('.search')?.addEventListener('click',open)
+  addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();dialog?.open?close():open();return}if(!dialog?.open)return;if(event.key==='Escape'){event.preventDefault();close()}if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();active+=event.key==='ArrowDown'?1:-1;syncActive()}if(event.key==='Enter'){const item=selectable()[active];if(item){event.preventDefault();item.click()}}})
+  dialog?.addEventListener('click',event=>{if(event.target===dialog)close()})
+  input?.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);version+=1;const current=version;if(!query){resultsHost?.replaceChildren();if(resultsHost)resultsHost.hidden=true;if(commands)commands.hidden=false;active=0;return}if(commands)commands.hidden=true;if(resultsHost){resultsHost.hidden=false;resultsHost.innerHTML='<p class="empty">···</p>'}timer=window.setTimeout(async()=>{try{const response=await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=12`,{headers:{accept:'application/json'}});if(!response.ok)throw new Error();const data=await response.json();if(current===version)render(data.items,query)}catch{if(current===version&&resultsHost){resultsHost.innerHTML='';const error=document.createElement('p');error.className='empty';error.textContent=labels.error;resultsHost.append(error)} }},180)})
+</script>
+<style>
+dialog{width:min(42rem,calc(100% - 1.25rem));max-height:min(82vh,44rem);padding:0;border:0;background:transparent;color:var(--text)}dialog::backdrop{background:rgba(2,7,10,.76);backdrop-filter:blur(5px)}.palette{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface-solid);box-shadow:0 30px 90px rgba(0,0,0,.34)}.palette::before{content:'';position:absolute;z-index:2;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,var(--primary),var(--accent),transparent 75%)}header{display:flex;align-items:center;gap:.7rem;padding:1rem 1.05rem .75rem}.search-icon{color:var(--accent);font-family:var(--font-mono);font-size:1.05rem}input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:1rem}input::placeholder{color:var(--muted)}kbd{padding:.22rem .4rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-soft);color:var(--muted);font-family:var(--font-mono);font-size:.58rem}.hint{margin:0;padding:0 1.05rem .82rem;border-bottom:1px solid var(--line);color:var(--muted);font-family:var(--font-mono);font-size:.66rem}.content{max-height:min(58vh,30rem);overflow:auto;padding:.5rem}.commands>small{display:block;padding:.45rem .65rem;color:var(--primary);font-family:var(--font-mono);font-size:.62rem;font-weight:700;letter-spacing:.08em}.commands a,.results a{display:grid;align-items:center;gap:.75rem;padding:.7rem .72rem;border:1px solid transparent;border-radius:var(--radius-sm)}.commands a{grid-template-columns:1.7rem 1fr auto}.commands i{display:grid;place-items:center;width:1.7rem;height:1.7rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-soft);color:var(--primary);font-family:var(--font-mono);font-style:normal}.commands span,.results>a>span{color:var(--muted)}.results a{grid-template-columns:4rem 1fr auto}.results b{justify-self:start;border:1px solid var(--line);border-radius:var(--radius-sm);padding:.22rem .4rem;background:var(--surface-soft);color:var(--primary);font-family:var(--font-mono);font-size:.62rem}.results b[data-type='note']{color:var(--success)}.results b[data-type='project']{color:var(--accent)}.results strong{font-size:.88rem}.results p{overflow:hidden;margin:.23rem 0 0;color:var(--muted);font-size:.72rem;text-overflow:ellipsis;white-space:nowrap}.commands a:hover,.results a:hover,.commands a.active,.results a.active{border-color:var(--line);background:color-mix(in srgb,var(--primary) 6%,var(--surface));color:var(--text)}mark{border-radius:.14rem;background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit}.empty{margin:0;padding:1rem;color:var(--muted);font-family:var(--font-mono);font-size:.72rem;text-align:center}.palette>footer{display:flex;gap:1rem;padding:.68rem 1rem;border-top:1px solid var(--line);color:var(--muted);font-family:var(--font-mono);font-size:.6rem}@media(max-width:520px){.results a{grid-template-columns:3.6rem 1fr auto}.palette>footer{display:none}}
+</style>

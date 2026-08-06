@@ -1,0 +1,6 @@
+---
+/** apps/web/src/components/astro/Comments.astro · v4.1.0 · Chinese comments block. */
+const repo=import.meta.env.PUBLIC_GISCUS_REPO,repoId=import.meta.env.PUBLIC_GISCUS_REPO_ID,category=import.meta.env.PUBLIC_GISCUS_CATEGORY,categoryId=import.meta.env.PUBLIC_GISCUS_CATEGORY_ID,enabled=Boolean(repo&&repoId&&category&&categoryId)
+---
+<section class:list={['comments',!enabled&&'placeholder']}><h2>讨论与反应</h2>{enabled?<script is:inline src="https://giscus.app/client.js" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId} data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="1" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script>:null}</section>
+<style>.comments{margin:2rem 0;padding-top:1.5rem;border-top:1px solid var(--line)}.comments h2{font-size:1rem}.comments.placeholder{display:none}</style>

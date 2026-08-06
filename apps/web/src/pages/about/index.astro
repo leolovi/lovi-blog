@@ -1,0 +1,44 @@
+---
+/**
+ * apps/web/src/pages/about/index.astro
+ * v4.0.0 · 2026-08-05
+ * Contract: structured Chinese profile with optional real-data sections.
+ * Locked API: GET /api/profile; optional sections render only with real data.
+ * Dependencies: BaseLayout, ResumeBlock, lib/api, i18n.
+ */
+export const prerender=false
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ResumeBlock from '../../components/astro/ResumeBlock.astro'
+import { fetchProfile } from '../../lib/api'
+import { localeOf } from '../../i18n'
+const locale=localeOf(Astro.locals.locale)
+let data:Record<string,any>={};try{data=(await fetchProfile()).data}catch{}
+const localized=(key:string)=>data[key]??''
+const field=(item:any,key:string)=>item?.[key]??''
+const list=(key:string)=>Array.isArray(data[key])?data[key]:[]
+const name=data.name||'Leo Lovi',headline=localized('headline'),bio=localized('bio'),now=localized('now')
+const contacts=list('contacts'),educations=list('educations'),skillGroups=list('skill_groups'),experiences=list('experiences'),awards=list('awards'),highlights=list('highlights')
+const c={title:'关于 · Leo Lovi',eyebrow:'ABOUT / PROFILE',location:'所在位置',status:'当前状态',now:'近期关注',highlights:'个人亮点',edu:'教育背景',skill:'能力与技术栈',experience:'实践经历',awards:'荣誉奖项',avatar:'头像'}
+---
+<BaseLayout title={c.title} {locale}>
+  <section class="container page about">
+    <p class="kicker">{c.eyebrow}</p>
+    <header class="profile-hero card">
+      <div class="portrait">{data.avatar?<img src={data.avatar} alt={`${name} ${c.avatar}`}/>:<span>LL</span>}<i></i></div>
+      <div class="identity"><div class="name-row"><h1>{name}</h1>{data.status&&<span class="status">{data.status}</span>}</div>{headline&&<p class="headline">{headline}</p>}{bio&&<p class="bio">{bio}</p>}
+        {contacts.length>0&&<nav class="contacts" aria-label="Contact links">{contacts.map((item:any)=><a href={item.href||'#'} target={item.href?.startsWith('http')?'_blank':undefined} rel="noreferrer"><span>{item.label||item.type}</span><b>{item.value||'↗'}</b></a>)}</nav>}
+      </div>
+      {(data.location||now)&&<aside class="signal">{data.location&&<div><small>{c.location}</small><strong>{data.location}</strong></div>}{now&&<div><small>{c.now}</small><strong>{now}</strong></div>}</aside>}
+    </header>
+    {highlights.length>0&&<section class="highlights">{highlights.map((item:any,index:number)=><article class="card"><small>{String(index+1).padStart(2,'0')}</small><strong>{field(item,'title')||item}</strong>{field(item,'description')&&<p>{field(item,'description')}</p>}</article>)}</section>}
+    <div class="resume">
+      {skillGroups.length>0&&<ResumeBlock title={c.skill}><div class="skill-grid">{skillGroups.map((group:any)=><article><h3>{field(group,'name')}</h3><div class="chips">{(Array.isArray(group.items)?group.items:[]).map((item:string)=><span>{item}</span>)}</div></article>)}</div></ResumeBlock>}
+      {experiences.length>0&&<ResumeBlock title={c.experience}><div class="rows">{experiences.map((item:any)=><article class="row"><div><h3>{field(item,'title')}</h3>{field(item,'role')&&<p class="sub">{field(item,'role')}</p>}{field(item,'description')&&<p>{field(item,'description')}</p>}{Array.isArray(item.highlights)&&<ul>{item.highlights.map((point:string)=><li>{point}</li>)}</ul>}</div><time>{item.period||item.date}</time></article>)}</div></ResumeBlock>}
+      {educations.length>0&&<ResumeBlock title={c.edu}><div class="rows">{educations.map((item:any)=><article class="row"><div><h3>{field(item,'school')}</h3><p class="sub">{[field(item,'major'),field(item,'degree')].filter(Boolean).join(' · ')}</p>{field(item,'detail')&&<p>{field(item,'detail')}</p>}</div><time>{item.period}</time></article>)}</div></ResumeBlock>}
+      {awards.length>0&&<ResumeBlock title={c.awards}><ul class="awards">{awards.map((item:any)=><li><div><strong>{field(item,'title')}</strong>{field(item,'issuer')&&<span>{field(item,'issuer')}</span>}</div><time>{item.date||item.year}</time></li>)}</ul></ResumeBlock>}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+.about{max-width:61rem}.profile-hero{position:relative;display:grid;grid-template-columns:auto 1fr;gap:1.6rem;margin-top:1rem;padding:clamp(1.5rem,4vw,2.7rem);overflow:hidden}.profile-hero::after{content:'';position:absolute;right:-5rem;top:-8rem;width:18rem;height:18rem;border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);border-radius:50%;box-shadow:0 0 0 3rem color-mix(in srgb,var(--primary) 3%,transparent)}.portrait{position:relative;z-index:1}.portrait img,.portrait>span{display:grid;place-items:center;width:7.3rem;aspect-ratio:1;border:1px solid var(--line);border-radius:1.3rem;object-fit:cover;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 18%,var(--surface-solid)),var(--surface-solid));color:var(--primary);font-size:1.45rem;font-weight:900}.portrait i{position:absolute;right:-.25rem;bottom:-.25rem;width:1.15rem;height:1.15rem;border:3px solid var(--surface-solid);border-radius:50%;background:#39a978}.identity{position:relative;z-index:1}.name-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}h1{margin:0;font-size:clamp(2.4rem,5vw,4.3rem);line-height:1;letter-spacing:-.065em}.status{padding:.35rem .6rem;border-radius:999px;background:color-mix(in srgb,#39a978 12%,transparent);color:#26815a;font-size:.7rem;font-weight:850}.headline{margin:.7rem 0 0;color:var(--primary);font-weight:850}.bio{max-width:43rem;margin:.8rem 0 0;color:var(--muted);line-height:1.85}.contacts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}.contacts a{display:flex;gap:.6rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--surface-solid);font-size:.74rem}.contacts b{color:var(--primary)}.signal{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;position:relative;z-index:1}.signal div{display:grid;gap:.25rem;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface-soft)}.signal small{color:var(--muted);font-size:.66rem;font-weight:800}.signal strong{font-size:.82rem}.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1rem}.highlights article{padding:1rem}.highlights small{color:var(--primary);font-weight:900}.highlights strong{display:block;margin-top:.45rem}.highlights p{margin:.4rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.6}.resume{margin-top:1rem;padding:0 clamp(.2rem,2vw,1.2rem)}.rows{display:grid;gap:1rem}.row{display:grid;grid-template-columns:1fr 9rem;gap:1rem;padding-bottom:1rem;border-bottom:1px dashed var(--line)}.row h3,.skill-grid h3{margin:0;font-size:1rem}.row p,.row ul{margin:.35rem 0 0;color:var(--muted);font-size:.87rem;line-height:1.7}.row time,.awards time{color:var(--muted);font-size:.76rem;font-weight:800;text-align:right}.sub{color:var(--primary)!important;font-weight:800}.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.skill-grid article{padding:.9rem;border:1px solid var(--line);border-radius:.7rem}.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}.chips span{padding:.3rem .55rem;border-radius:.4rem;background:color-mix(in srgb,var(--primary) 8%,transparent);font-size:.74rem;font-weight:750}.awards{display:grid;gap:.65rem;margin:0;padding:0;list-style:none}.awards li{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.65rem;border-bottom:1px dashed var(--line)}.awards li div{display:grid;gap:.2rem}.awards span{color:var(--muted);font-size:.78rem}@media(max-width:680px){.profile-hero{grid-template-columns:1fr}.signal{grid-column:1;grid-template-columns:1fr}.highlights,.skill-grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row time{text-align:left}}
+</style>

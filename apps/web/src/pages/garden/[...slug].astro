@@ -1,0 +1,19 @@
+---
+/**
+ * apps/web/src/pages/garden/[...slug].astro
+ * v4.0.0 · 2026-08-05
+ * Contract: locale-aware Garden detail; source content fallback.
+ * Locked API: GET /api/notes/{slug}.
+ * Dependencies: ArticleLayout, markdown, i18n.
+ */
+export const prerender=false
+import ArticleLayout from '../../layouts/ArticleLayout.astro'
+import { fetchNote } from '../../lib/api'
+import { renderMarkdown,readingMinutesOf } from '../../lib/markdown'
+import { localeOf,localePath } from '../../i18n'
+const locale=localeOf(Astro.locals.locale),slug=Astro.params.slug??'',note=await fetchNote(slug)
+if(!note)return Astro.rewrite(localePath('/404/',locale))
+const stage=({seedling:'🌱 Seedling',growing:'🌿 Growing',mature:'🌳 Mature'} as Record<string,string>)[note.maturity]??note.maturity
+const html=await renderMarkdown(note.md_content),minutes=readingMinutesOf(note.md_content)
+---
+<ArticleLayout title={note.title} description={note.summary??''} publishedAt={note.published_at?new Date(note.published_at):new Date()} updatedAt={note.watered_at?new Date(note.watered_at):undefined} tags={[stage,...note.tags]} category="Digital Garden" readingMinutes={minutes} {locale}><Fragment set:html={html}/></ArticleLayout>
